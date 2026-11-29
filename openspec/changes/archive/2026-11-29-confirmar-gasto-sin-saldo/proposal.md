@@ -9,7 +9,7 @@ Hoy un gasto mayor que el saldo de la cuenta se guarda de inmediato y el aviso "
   - Si cancela, no se llama a la API y el formulario sigue abierto para corregir el monto o la cuenta.
 - En tarjetas de crédito no se pregunta nada: el gasto se guarda y el aviso se muestra después, como hasta ahora.
 - La API no cambia: sigue aceptando el gasto y devolviendo `meta.advertencias`.
-- HU-08 no se reescribe (es una historia original del equipo); su escenario 4 se sigue cumpliendo: el registro se permite y la advertencia se muestra.
+- HU-08 no se reescribe (es una historia original del equipo); su escenario 4 se sigue cumpliendo: el registro se permite y la advertencia se muestra. Debajo del escenario se agrega una "Nota de implementación" con este comportamiento, en `docs/historias-de-usuario.md` y en el `.docx`.
 
 ## Capabilities
 
