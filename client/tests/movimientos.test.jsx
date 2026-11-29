@@ -301,17 +301,63 @@ describe('HU-08 · registrar', () => {
     expect(alertas).toEqual(expect.arrayContaining(['Selecciona una categoría', 'Selecciona una cuenta']));
   });
 
-  it('Registro permitido con saldo insuficiente: se registra y se muestra la advertencia', async () => {
-    const entorno = await abrir({ advertencias: ['El monto excede el saldo disponible de la cuenta'] });
-    const panel = await abrirFormulario(entorno);
-    await entorno.usuario.type(panel.getByLabelText('Monto'), '99999');
-    await entorno.usuario.selectOptions(panel.getByLabelText('Categoría'), '65f00000-0000-4000-8000-000000000001');
-    await entorno.usuario.selectOptions(panel.getByLabelText('Cuenta'), '65f00000-0000-4000-8000-0000000000a1');
-    await entorno.usuario.click(panel.getByRole('button', { name: 'Registrar movimiento' }));
+  describe('saldo insuficiente', () => {
+    const AVISO = 'El monto excede el saldo disponible de la cuenta';
+    const TARJETA = { id: '65f00000-0000-4000-8000-0000000000a3', nombre: 'Visa', tipo: 'tarjeta_credito', moneda: 'PEN', saldoInicial: '0.00', saldoActual: '0.00' };
+    const posts = (entorno) => llamadasA(entorno.fetchSimulado, '/movimientos').filter(([, o]) => o?.method === 'POST');
 
-    await waitFor(() => expect(notificar.exito).toHaveBeenCalledWith('El movimiento se registró'));
-    expect(notificar.atencion).toHaveBeenCalledWith('El monto excede el saldo disponible de la cuenta');
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    async function registrarGasto(entorno, { monto, cuentaId = CUENTAS[0].id }) {
+      const panel = await abrirFormulario(entorno);
+      await entorno.usuario.type(panel.getByLabelText('Monto'), monto);
+      await entorno.usuario.selectOptions(panel.getByLabelText('Categoría'), '65f00000-0000-4000-8000-000000000001');
+      await entorno.usuario.selectOptions(panel.getByLabelText('Cuenta'), cuentaId);
+      await entorno.usuario.click(panel.getByRole('button', { name: 'Registrar movimiento' }));
+      return panel;
+    }
+
+    it('Registro permitido con saldo insuficiente: en efectivo pide confirmación con la advertencia y el saldo resultante; al confirmar se registra sin repetir el aviso', async () => {
+      confirmar.mockResolvedValue(true);
+      const entorno = await abrir({ advertencias: [AVISO] });
+      await registrarGasto(entorno, { monto: '1500' }); // Efectivo tiene S/ 1,460.00
+
+      await waitFor(() => expect(notificar.exito).toHaveBeenCalledWith('El movimiento se registró'));
+      expect(confirmar).toHaveBeenCalledTimes(1);
+      const dialogo = confirmar.mock.calls[0][0];
+      expect(dialogo).toMatchObject({ titulo: 'Saldo insuficiente', confirmar: 'Registrar de todos modos' });
+      expect(dialogo.texto).toContain(AVISO);
+      expect(dialogo.texto).toContain('La cuenta "Efectivo" quedaría en −S/ 40.00');
+      expect(posts(entorno)).toHaveLength(1);
+      expect(notificar.atencion).not.toHaveBeenCalledWith(AVISO);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('Registro permitido con saldo insuficiente: si cancela la confirmación no se registra y el formulario sigue abierto', async () => {
+      confirmar.mockResolvedValue(false);
+      const entorno = await abrir();
+      const panel = await registrarGasto(entorno, { monto: '1500' });
+
+      await waitFor(() => expect(confirmar).toHaveBeenCalledTimes(1));
+      expect(posts(entorno)).toHaveLength(0);
+      expect(screen.getByRole('dialog', { name: 'Nuevo movimiento' })).toBeInTheDocument();
+      expect(panel.getByLabelText('Monto')).toHaveValue('1500');
+    });
+
+    it('Registro permitido con saldo insuficiente: en una tarjeta de crédito se registra sin preguntar y se avisa después', async () => {
+      const entorno = await abrir({ cuentas: [...CUENTAS, TARJETA], advertencias: [AVISO] });
+      await registrarGasto(entorno, { monto: '200', cuentaId: TARJETA.id });
+
+      await waitFor(() => expect(notificar.exito).toHaveBeenCalledWith('El movimiento se registró'));
+      expect(confirmar).not.toHaveBeenCalled();
+      expect(posts(entorno)).toHaveLength(1);
+      expect(notificar.atencion).toHaveBeenCalledWith(AVISO);
+    });
+
+    it('con saldo suficiente no pide confirmación, aunque la cuenta quede en 0', async () => {
+      const entorno = await abrir();
+      await registrarGasto(entorno, { monto: '1460' }); // deja la cuenta exactamente en 0
+      await waitFor(() => expect(notificar.exito).toHaveBeenCalledWith('El movimiento se registró'));
+      expect(confirmar).not.toHaveBeenCalled();
+    });
   });
 
   it('Categoría incompatible con el tipo: al cambiar a Ingreso se quita la categoría y se pide una de ingreso', async () => {
@@ -374,6 +420,19 @@ describe('HU-09 · HU-27 · editar', () => {
     await entorno.usuario.click(screen.getByRole('button', { name: 'Editar movimiento del 2026-01-10 por 40.00' }));
     return within(screen.getByRole('dialog', { name: 'Editar movimiento' }));
   };
+
+  it('al editar un gasto sin saldo suficiente, el saldo de la confirmación descuenta lo que el gasto ya restaba', async () => {
+    confirmar.mockResolvedValue(false);
+    const entorno = await abrir();
+    const panel = await abrirEdicion(entorno);
+    await entorno.usuario.clear(panel.getByLabelText('Monto'));
+    await entorno.usuario.type(panel.getByLabelText('Monto'), '1501'); // disponible: 1,460.00 + los 40.00 del gasto
+    await entorno.usuario.click(panel.getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(() => expect(confirmar).toHaveBeenCalledTimes(1));
+    expect(confirmar.mock.calls[0][0].texto).toContain('quedaría en −S/ 1.00');
+    expect(llamadasA(entorno.fetchSimulado, '/movimientos/m1').filter(([, o]) => o?.method === 'PATCH')).toHaveLength(0);
+  });
 
   it('Edición exitosa: precarga el movimiento, envía los cambios y actualiza el historial', async () => {
     const entorno = await abrir();

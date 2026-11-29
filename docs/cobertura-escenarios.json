@@ -133,7 +133,9 @@
     ],
     "4": [
       ["server/tests/movimientos.test.js", "Registro permitido con saldo insuficiente"],
-      ["client/tests/movimientos.test.jsx", "Registro permitido con saldo insuficiente"]
+      ["client/tests/movimientos.test.jsx", "Registro permitido con saldo insuficiente: en efectivo"],
+      ["client/tests/movimientos.test.jsx", "Registro permitido con saldo insuficiente: si cancela"],
+      ["client/tests/movimientos.test.jsx", "Registro permitido con saldo insuficiente: en una tarjeta"]
     ]
   },
   "HU-09": {

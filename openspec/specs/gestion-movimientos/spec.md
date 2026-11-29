@@ -10,6 +10,8 @@ Permitir que el usuario registre, edite y elimine sus movimientos financieros (i
 ### Requirement: Registrar movimiento financiero (ingreso o gasto)
 El sistema SHALL permitir que el usuario registre un movimiento financiero indicando tipo (ingreso/gasto), monto, categoría, cuenta, fecha y descripción, actualizando el saldo de la cuenta y los indicadores del dashboard.
 
+Un gasto que supera el saldo disponible de la cuenta MUST registrarse si el usuario lo confirma. En cuentas de efectivo, banco y billetera digital, la advertencia "El monto excede el saldo disponible de la cuenta" SHALL mostrarse antes de guardar, junto con el saldo en que quedaría la cuenta, y el gasto solo se guarda si el usuario confirma; si cancela, no se registra nada y puede corregir el formulario. En tarjetas de crédito el gasto se guarda sin preguntar y la advertencia se muestra después del registro.
+
 Origen: HU-08 (ver `docs/historias-de-usuario.md`).
 
 #### Scenario: Registro exitoso de un movimiento financiero

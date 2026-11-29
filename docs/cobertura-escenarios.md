@@ -147,15 +147,15 @@ Este archivo se genera con `npm run cobertura` a partir de [cobertura-escenarios
 | 1 | Registro exitoso de un movimiento financiero | [movimientos.test.js:64](../server/tests/movimientos.test.js#L64)<br>[movimientos.test.jsx:218](../client/tests/movimientos.test.jsx#L218) |
 | 2 | Actualización automática de indicadores tras registrar un ingreso | [movimientos.test.js:97](../server/tests/movimientos.test.js#L97)<br>[movimientos.test.jsx:245](../client/tests/movimientos.test.jsx#L245) |
 | 3 | Registro rechazado por monto o fecha inválidos | [movimientos.test.js:108](../server/tests/movimientos.test.js#L108)<br>[movimientos.test.jsx:276](../client/tests/movimientos.test.jsx#L276) |
-| 4 | Registro permitido con saldo insuficiente y advertencia | [movimientos.test.js:129](../server/tests/movimientos.test.js#L129)<br>[movimientos.test.jsx:304](../client/tests/movimientos.test.jsx#L304) |
+| 4 | Registro permitido con saldo insuficiente y advertencia | [movimientos.test.js:129](../server/tests/movimientos.test.js#L129)<br>[movimientos.test.jsx:318](../client/tests/movimientos.test.jsx#L318)<br>[movimientos.test.jsx:334](../client/tests/movimientos.test.jsx#L334)<br>[movimientos.test.jsx:345](../client/tests/movimientos.test.jsx#L345) |
 
 ## HU-09 — Editar/Eliminar movimiento (HU adicional)
 
 | # | Escenario | Pruebas |
 |---|---|---|
-| 1 | Edición exitosa de un movimiento propio | [movimientos.test.js:177](../server/tests/movimientos.test.js#L177)<br>[movimientos.test.js:191](../server/tests/movimientos.test.js#L191)<br>[movimientos.test.jsx:378](../client/tests/movimientos.test.jsx#L378) |
-| 2 | Eliminación exitosa de un movimiento propio | [movimientos.test.js:200](../server/tests/movimientos.test.js#L200)<br>[movimientos.test.jsx:423](../client/tests/movimientos.test.jsx#L423) |
-| 3 | Edición rechazada por datos inválidos | [movimientos.test.js:215](../server/tests/movimientos.test.js#L215)<br>[movimientos.test.jsx:409](../client/tests/movimientos.test.jsx#L409) |
+| 1 | Edición exitosa de un movimiento propio | [movimientos.test.js:177](../server/tests/movimientos.test.js#L177)<br>[movimientos.test.js:191](../server/tests/movimientos.test.js#L191)<br>[movimientos.test.jsx:437](../client/tests/movimientos.test.jsx#L437) |
+| 2 | Eliminación exitosa de un movimiento propio | [movimientos.test.js:200](../server/tests/movimientos.test.js#L200)<br>[movimientos.test.jsx:482](../client/tests/movimientos.test.jsx#L482) |
+| 3 | Edición rechazada por datos inválidos | [movimientos.test.js:215](../server/tests/movimientos.test.js#L215)<br>[movimientos.test.jsx:468](../client/tests/movimientos.test.jsx#L468) |
 | 4 | Operación rechazada sobre un movimiento de otro usuario | [movimientos.test.js:260](../server/tests/movimientos.test.js#L260) |
 
 ## HU-26 — Mantener el saldo de la cuenta consistente
@@ -172,9 +172,9 @@ Este archivo se genera con `npm run cobertura` a partir de [cobertura-escenarios
 | # | Escenario | Pruebas |
 |---|---|---|
 | 1 | Movimiento registrado en la moneda de su cuenta | [movimientos.test.js:417](../server/tests/movimientos.test.js#L417) |
-| 2 | Cambio de cuenta al editar un movimiento | [movimientos.test.js:425](../server/tests/movimientos.test.js#L425)<br>[movimientos.test.jsx:400](../client/tests/movimientos.test.jsx#L400) |
-| 3 | Categoría incompatible con el tipo | [movimientos.test.js:440](../server/tests/movimientos.test.js#L440)<br>[movimientos.test.jsx:317](../client/tests/movimientos.test.jsx#L317) |
-| 4 | Fecha futura rechazada | [movimientos.test.js:477](../server/tests/movimientos.test.js#L477)<br>[movimientos.test.jsx:330](../client/tests/movimientos.test.jsx#L330) |
+| 2 | Cambio de cuenta al editar un movimiento | [movimientos.test.js:425](../server/tests/movimientos.test.js#L425)<br>[movimientos.test.jsx:459](../client/tests/movimientos.test.jsx#L459) |
+| 3 | Categoría incompatible con el tipo | [movimientos.test.js:440](../server/tests/movimientos.test.js#L440)<br>[movimientos.test.jsx:363](../client/tests/movimientos.test.jsx#L363) |
+| 4 | Fecha futura rechazada | [movimientos.test.js:477](../server/tests/movimientos.test.js#L477)<br>[movimientos.test.jsx:376](../client/tests/movimientos.test.jsx#L376) |
 
 ## HU-10 — Consultar historial de movimientos financieros
 
