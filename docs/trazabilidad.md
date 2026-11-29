@@ -20,6 +20,7 @@ Las épicas se implementan una a la vez. Al completarse todas las historias de u
 | 10 | Épica 9: Reportes y Exportación | `implementar-reportes` | `v0.10.0` |
 | 11 | Épica 10: Preferencias y Accesibilidad | `implementar-preferencias` | `v0.11.0` |
 | 12 | Entrega final (RT-08 y RT-09) | `preparar-entrega-final` | `v1.0.0` |
+| 13 | Ajuste de HU-08: confirmar un gasto sin saldo suficiente | `confirmar-gasto-sin-saldo` | `v1.0.2` |
 
 Presupuestos va antes que el Dashboard porque el indicador de presupuesto utilizado (HU-12) depende de esa épica.
 
@@ -53,7 +54,7 @@ Estado de las obligaciones por recurso:
 | HU-05 | Privacidad de mis datos financieros | 2 | `control-acceso` | `implementar-control-acceso` | `feature/implementar-control-acceso` |
 | HU-06 | Administrar categorías de ingresos y gastos | 3 | `gestion-categorias` | `implementar-categorias` | `feature/implementar-categorias` |
 | HU-07 | Administrar cuentas o medios de pago | 4 | `gestion-cuentas` | `implementar-cuentas` | `feature/implementar-cuentas` |
-| HU-08 | Registrar movimiento financiero (ingreso o gasto) | 5 | `gestion-movimientos` | `implementar-movimientos` | `feature/implementar-movimientos` |
+| HU-08 | Registrar movimiento financiero (ingreso o gasto) | 5 | `gestion-movimientos` | `implementar-movimientos`, `confirmar-gasto-sin-saldo` | `feature/implementar-movimientos`, `fix/hu-08-confirmar-gasto-sin-saldo` |
 | HU-09 | Editar/Eliminar movimiento (HU adicional) | 5 | `gestion-movimientos` | `implementar-movimientos` | `feature/implementar-movimientos` |
 | HU-10 | Consultar historial de movimientos financieros | 6 | `consulta-movimientos` | `implementar-consulta-movimientos` | `feature/implementar-consulta-movimientos` |
 | HU-11 | Filtrar movimientos por fecha, categoría y tipo | 6 | `consulta-movimientos` | `implementar-consulta-movimientos` | `feature/implementar-consulta-movimientos` |

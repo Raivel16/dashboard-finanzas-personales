@@ -84,7 +84,7 @@ Códigos que conviene señalar en *Network*: `200`, `201`, `204`, `400`, `401` (
 ### Reglas de negocio para defender
 
 - **Saldo consistente.** Crear, editar y eliminar un movimiento es una sola transacción de MongoDB, que por eso exige un replica set (Atlas lo es). El saldo siempre es `saldo inicial + ingresos − gastos`; cada operación lo verifica y lo corrige con un aviso en el log si no coincide. Los montos se calculan con `decimal.js` y se guardan como `Decimal128`, nunca como `Number` (0.1 + 0.2 ≠ 0.3).
-- **Gasto mayor al saldo.** Se registra igual, porque una tarjeta de crédito puede quedar en negativo, pero la respuesta lleva una advertencia en `meta.advertencias`.
+- **Gasto mayor al saldo.** Depende del tipo de cuenta. En efectivo, banco o billetera digital, antes de guardar se pide confirmación con la advertencia y el saldo en que quedaría la cuenta ("−S/ 40.00"), porque ahí un saldo negativo casi siempre es un error de captura; si la persona cancela, no se registra nada. En una tarjeta de crédito el gasto se vuelve deuda: se guarda sin preguntar y se avisa después. En ambos casos la API acepta el gasto y devuelve la advertencia en `meta.advertencias` (HU-08, escenario 4).
 - **Presupuestos.**
   - Uno por mes, moneda y categoría.
   - Uno por categoría exige el general, y la suma de las categorías no puede superarlo.
