@@ -592,6 +592,8 @@ El presente documento contiene las Historias de Usuario (HU) y sus respectivos C
 - **CUANDO** confirma el registro
 - **ENTONCES** el sistema permite el registro pero muestra una advertencia "El monto excede el saldo disponible de la cuenta" para que el usuario tome conocimiento, sin bloquear la operación
 
+**Nota de implementación (escenario 4):** en cuentas de efectivo, banco y billetera digital la advertencia se muestra antes de guardar, junto con el saldo en que quedaría la cuenta, y el gasto se registra cuando el usuario confirma; si cancela, no se registra nada y puede corregir el formulario. En tarjetas de crédito el gasto se registra sin preguntar y la advertencia se muestra después del registro. Detalle en la spec `gestion-movimientos` (cambio `confirmar-gasto-sin-saldo`).
+
 ### HU-09 — Editar/Eliminar movimiento (HU adicional)
 
 | Campo | Descripción |
