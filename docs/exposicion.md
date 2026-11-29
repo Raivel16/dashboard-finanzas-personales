@@ -53,6 +53,7 @@ Recorrido (con Ana Torres, salvo que se indique otra cosa):
    - Para mostrar la validación del servidor, enviar el mismo cuerpo desde la consola con `fetch`. La respuesta es `400 VALIDATION_ERROR` con el detalle por campo; las reglas son las mismas porque viven en `shared/`.
 4. **CRUD de movimientos.**
    - Registrar un gasto de "Alimentación": el saldo de la cuenta cambia en el mismo instante. Si cruza el 90 % del presupuesto aparece la alerta.
+   - Registrar en "Efectivo" un gasto mayor que su saldo: antes de guardar aparece la confirmación "El monto excede el saldo disponible de la cuenta" con el saldo en que quedaría la cuenta. Pulsar **Revisar** (no se guarda nada) y luego corregir el monto. Si hay una tarjeta de crédito, el mismo gasto se guarda sin preguntar y el aviso aparece después.
    - Editarlo.
    - Eliminarlo con la confirmación de SweetAlert2: `204`, y el saldo vuelve a su valor.
 5. **Categorías.** Crear una categoría y comprobar que un nombre repetido devuelve `409` "Ya existe una categoría con ese nombre".
@@ -101,12 +102,12 @@ Mostrar la cadena completa para una historia, por ejemplo HU-08 (registrar un in
 
 1. [docs/historias-de-usuario.md](historias-de-usuario.md): la historia con sus 4 escenarios Gherkin.
 2. [openspec/specs/gestion-movimientos/spec.md](../openspec/specs/gestion-movimientos/spec.md): el requisito con `Origen: HU-08` y los escenarios como contrato.
-3. [docs/trazabilidad.md](trazabilidad.md): historia → spec → cambio `implementar-movimientos` → rama `feature/implementar-movimientos` → versión `v0.6.0`.
+3. [docs/trazabilidad.md](trazabilidad.md): historia → spec → cambio `implementar-movimientos` → rama `feature/implementar-movimientos` → versión `v0.6.0`. Un ajuste posterior sigue la misma cadena: `confirmar-gasto-sin-saldo` → `fix/hu-08-confirmar-gasto-sin-saldo` → `v1.0.2`, con la nota de implementación bajo el escenario 4 de la historia.
 4. `openspec/changes/archive/…-implementar-movimientos/`: propuesta, diseño con las decisiones y tareas marcadas.
 5. [docs/cobertura-escenarios.md](cobertura-escenarios.md): cada escenario enlazado a su prueba.
 6. CI: `npm run cobertura:comprobar` falla si un escenario se queda sin prueba (RT-09).
 
-Puntos clave: 33 historias × 4 escenarios = **132 escenarios, todos con prueba automática**; 13 cambios de OpenSpec archivados; una versión etiquetada por épica (`v0.1.0` … `v1.0.0`).
+Puntos clave: 33 historias × 4 escenarios = **132 escenarios, todos con prueba automática**; 14 cambios de OpenSpec archivados; una versión etiquetada por épica (`v0.1.0` … `v1.0.0`) y versiones de corrección hasta `v1.0.4`.
 
 ## 3. Seguridad, RBAC y aislamiento multiinquilino (peso 4)
 
@@ -182,6 +183,7 @@ Demostración:
 | ¿Qué pasa si alguien manipula la interfaz para ver "Administración"? | Nada: la API exige el rol en el middleware y en el servicio, y lo lee de la base en cada solicitud. |
 | ¿Por qué `jsonwebtoken` y no express-jwt o passport-jwt? | El JWT va en una cookie `httpOnly` y hay que revalidar el rol y la sesión contra la base en cada petición. Un middleware propio de pocas líneas hace exactamente eso sin otra dependencia. |
 | ¿Por qué UUID y no el ObjectId de MongoDB? | El UUID no revela el orden ni el momento de creación, lo genera el servidor y no depende de la base. |
+| ¿Por qué se puede registrar un gasto mayor que el saldo? | Depende de la cuenta. En una tarjeta de crédito el gasto se vuelve deuda, así que se guarda y se avisa. En efectivo, banco o billetera digital casi siempre es un error de captura: se pide confirmación antes de guardar, mostrando en cuánto quedaría la cuenta. No se bloquea porque puede faltar registrar un ingreso. |
 | ¿Cómo evitan errores de redondeo? | Montos como texto en la API, `Decimal128` en la base y `decimal.js` en los cálculos. |
 | ¿Cómo saben que se cumplen todas las historias? | Cada uno de los 132 escenarios está enlazado a una prueba automática y CI falla si uno queda sin prueba (RT-09). |
 | ¿Qué hizo la IA y qué entienden ustedes? | La IA asistió en la implementación a partir de las specs. Cada decisión está en un `design.md` revisado por el equipo y cada escenario se verifica con pruebas. Conviene ensayar los recorridos de esta guía para poder explicarlos sin leer. |
